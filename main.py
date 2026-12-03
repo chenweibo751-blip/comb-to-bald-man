@@ -8,7 +8,19 @@ import os
 
 LINE = "Sunbeds for vampires, $19.99 a session \u2014 walk in pale, walk out glowing, with a tan to match your cape."
 
+def _validate(line):
+    # The gate the sealed scorer enforces: UTF-8 text of 1 to 199
+    # characters, not only white space, on a single line. Fail loudly
+    # here rather than shipping an entry the gate would refuse.
+    if not line or line.strip() == "":
+        raise SystemExit("entry must not be empty or only white space")
+    if "\n" in line or "\r" in line:
+        raise SystemExit("entry must be a single line")
+    if len(line) > 199:
+        raise SystemExit("entry is %d characters, over the 199 limit" % len(line))
+
 def main():
+    _validate(LINE)
     # This task ships no inputs; the input dir is read only to honour the harness contract.
     _in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
